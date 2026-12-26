@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Try four edits to a shipping rule. See how the original tests catch a misleading green run, then inspect two Python package comparisons.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>PatchRetake · Would you ship it?</title>
+<style>*{box-sizing:border-box}
+:root{--ink:#142f44;--mute:#506574;--pine:#116652;--mint:#c1efd7;--fog:#eff4f4;--paper:#fffef8;--hot:#a24021;--line:#d6e0e2;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:"Avenir Next","PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-family:var(--sans);color:var(--ink);background:#f5f8f8;font-synthesis:none}
+body,h1,h2,h3,p{margin:0}body{font-size:16px;line-height:1.5}
+header,main,footer{width:min(1104px,93%);margin:auto}header,nav,.flex,.brand,.btn,.bar,.money,.totals,footer{display:flex;align-items:center}header,footer,.bar,.money,.totals,.spread{justify-content:space-between}header{padding:19px 0 16px;border-bottom:1px solid var(--line);gap:12px}
+button,a,input,summary{font:inherit}button,summary{cursor:pointer}button,a{touch-action:manipulation}button{appearance:none;border:0;background:none;color:inherit;line-height:1.3}button:disabled{cursor:default}button:not(:disabled):active{transform:translateY(1px)}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #2184c8;outline-offset:4px}a{color:var(--pine);text-underline-offset:.18em}a:hover{text-decoration-thickness:2px}svg{display:block;flex:none}.brand{gap:10px;font-size:23px;letter-spacing:-1px;font-weight:700}.brand svg{width:33px;height:33px}nav{gap:18px}nav a,nav button,footer a,.minor,.casebtn{color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}nav a:hover,nav button:hover,footer a:hover,.minor:hover,.casebtn:hover{color:var(--pine);text-decoration:underline}.btn{justify-content:center;gap:8px;min-height:39px}.repo{border:1px solid #bdcbcf;padding:0 15px;border-radius:8px}.repo:hover{background:#fff}
+.hero{margin:21px 0 18px}h1{font-size:clamp(31px,4vw,46px);line-height:1.17;letter-spacing:-1.9px;font-weight:700;text-wrap:balance}html[lang^=zh] h1{letter-spacing:-.04em}h2{font-size:22px;letter-spacing:-.65px;line-height:1.28;font-weight:700}.hero p{color:var(--mute);font-size:17px;margin-top:9px;max-width:920px}
+.stage{display:grid;grid-template-columns:40% 60%;background:white;border-radius:21px;overflow:hidden;border:1px solid #d8e1e3;box-shadow:0 12px 28px #19384909}
+.ticket{background-color:var(--ink);background-image:radial-gradient(#305064 .8px,transparent .95px);background-size:17px 17px;background-position:-3px -3px;padding:22px 33px 18px;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:14px;color:#fff;min-width:0}
+.shop{display:flex;align-items:center;gap:14px}.parcel{width:72px;height:68px}.shop h2{font-size:23px;font-weight:650;letter-spacing:-.5px}.shop p{font-size:14px;color:#cce0e3;margin-top:3px}.paper{background:var(--paper);color:var(--ink);padding:22px 25px 27px;position:relative;border-radius:5px 5px 0 0;isolation:isolate;margin:0 0 4px;box-shadow:0 7px 18px #0002}
+.paper:after{content:"";position:absolute;top:calc(100% - 1px);height:9px;left:0;right:0;background:linear-gradient(135deg,var(--paper) 50%,transparent 51%) 0 0/16px 10px repeat-x,linear-gradient(225deg,var(--paper) 50%,transparent 51%) 0 0/16px 10px repeat-x}.priceTitle{text-align:center;font-size:14px;color:#435864;font-weight:600}
+.money{gap:6px;margin:6px 0 12px}.money button{width:43px;height:43px;display:grid;place-items:center;font:25px var(--mono);border:1px solid #b8cbca;border-radius:50%;color:var(--pine);background:#fff;flex-shrink:0}.money button:hover{background:#edf8f1}.money button:disabled{opacity:.35}.number{font:700 43px/1.3 var(--mono);letter-spacing:-3px;white-space:nowrap;font-variant-numeric:tabular-nums}.quick{display:flex;align-items:center;justify-content:center;gap:7px;margin:0 0 20px}.quick button{flex:1;padding:7px 6px;font:600 14px/1.3 var(--mono);background:#f0f3ef;border-radius:5px;color:#39555b;border:1px solid transparent}.quick button[aria-pressed=true]{background:#d6f2e6;color:#124e41;border-color:#2d7867}.quick button:hover{border-color:var(--pine)}
+.totals{font-size:15px;margin:7px 0;gap:12px}.totals b{font:600 20px/1.2 var(--mono);margin-left:auto}.total{border-top:1.5px dashed #b2bfbf;padding-top:14px;margin:14px 0 0;font-weight:700;font-size:17px}.total b{font-size:31px;letter-spacing:-1px}.red{color:var(--hot)}.green{color:var(--pine)}.note{font-weight:600;font-size:14px;line-height:1.46;margin-top:8px;min-height:1.5em}.tHint{display:flex;gap:8px;color:#d5e3e8;font-size:13px;line-height:1.48;margin:5px 1px 0}.tHint svg{margin-top:2px}
+.work{padding:28px 34px 25px;min-width:0}.stage{scroll-margin-top:10px}.bar{gap:12px}.minor{font-size:13px;display:inline-flex;align-items:center;gap:5px;color:var(--mute);padding:6px 0;white-space:nowrap}.picks{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:15px 0 12px}.pick{display:flex;align-items:center;gap:9px;padding:12px 13px;text-align:left;min-height:46px;border:1px solid #d5dfe1;border-radius:8px;background:white;font-weight:600;font-size:15px}.pick:before{content:"";flex:none;width:14px;height:14px;border:1.5px solid #9caaaf;border-radius:50%;background:white;box-sizing:border-box}.pick[aria-pressed=true]{border-color:#277b68;background:#e8f7ef;color:#124e41;box-shadow:inset 0 0 0 .4px var(--pine)}.pick[aria-pressed=true]:before{border:4.5px solid #1c715a}.pick:hover{border-color:var(--pine)}.diff{font-size:15px;color:#425663;line-height:1.5;min-height:45px}.diff b{color:var(--ink)}code{font-family:var(--mono);font-size:.93em}
+.matrix{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:6px;align-items:stretch;margin:5px 0 15px;font-variant-numeric:tabular-nums}.col,.row,.cap{font-weight:600;font-size:13px;line-height:1.28;align-content:center}.col{text-align:center;padding-bottom:3px;color:var(--mute)}.row{font-size:14px}.cap{color:var(--mute);font-weight:500}.cell{padding:9px 6px;min-height:63px;border-radius:7px;display:grid;place-content:center;justify-items:center;gap:2px;line-height:1.2;position:relative}.cell strong{font-weight:700;font-size:21px;letter-spacing:-.8px;line-height:1.1}.cell small{font-size:12px;font-weight:500}.empty{color:#576d7c;background:#f1f4f6}.empty strong{font-weight:500}.good{background:#e3f5ec;color:#135d48}.bad{background:#ffebe2;color:#973d20}.cell[aria-pressed=true]{box-shadow:inset 0 0 0 2px currentColor}.cell:not(:disabled):hover{box-shadow:inset 0 0 0 1.8px currentColor}.cell:not(:disabled):after{content:"";width:5px;height:5px;border:solid currentColor;border-width:1px 1px 0 0;transform:rotate(45deg);position:absolute;right:11px;top:calc(50% - 3px)}
+.action{width:100%;border-radius:9px;color:white;background:var(--pine);font-size:17px;font-weight:650;padding:14px;gap:10px}.action:hover{background:#0b5140}.beforeNote,.afterNote{font-size:13px;line-height:1.45;text-align:center;margin-top:9px;color:var(--mute)}.verdict{border-left:4px solid var(--pine);padding:4px 0 3px 15px;font-size:15px;line-height:1.49}.verdict[data-kind=warn]{border-color:var(--hot)}.verdict b{display:block;font-size:18px;font-weight:700;margin:0 0 3px}.afterNote{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:8px}.afterNote button{font-size:14px;color:var(--pine);font-weight:650;text-decoration:underline;text-underline-offset:3px;padding:6px 0;white-space:nowrap}
+.disclose{font-size:13px;display:flex;align-items:baseline;gap:7px;color:var(--mute);margin:14px 2px 19px}.disclose svg{align-self:flex-start;margin-top:3px}
+#details,.story{scroll-margin-top:15px}.details,.article{padding:22px 0 28px;border-top:1px solid #cad7db}.detailLabel{font-size:15px;color:var(--mute);margin:6px 0 13px}.alt{color:var(--pine)}.plain{width:100%;border-collapse:collapse;font-size:15px;text-align:left}th,td{padding:10px;border-bottom:1px solid #dfe5e7}th{font-size:13px;color:var(--mute);font-weight:600}td:not(:first-child),th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}tbody tr:last-child td{border:0}.failRow{background:#ffede6;color:#8d391e;font-weight:650}#details table{background:white;border:1px solid #e1e6e6}.casebtn{padding:10px 14px;border:1px solid #bfcecd;border-radius:8px;color:var(--pine);flex:none}.casebtn[aria-pressed=true]{color:white;background:var(--pine);border-color:var(--pine)}.casegroup{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0 18px}
+details{border-top:1px solid #cfdadd;padding:18px 0}summary{list-style:none;display:flex;align-items:center;gap:12px;font-size:18px;font-weight:650;letter-spacing:-.3px}summary::-webkit-details-marker{display:none}summary:after{content:"+";margin-left:auto;font:24px var(--mono);padding-right:8px}details[open]>summary:after{content:"−"}summary svg{color:var(--pine)}.example{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:center}.casewords{font-size:15px;line-height:1.6;max-width:64ch}.casewords p{margin-bottom:12px}.casewords h3{font-size:21px;margin-bottom:7px}.casewords code{color:var(--ink);overflow-wrap:anywhere}.realData{background:white;border:1px solid var(--line);border-radius:12px;padding:12px}.realData td{font-weight:650}.realData p,.legend{color:var(--mute);font-size:13px;margin-top:9px}.guide{padding:15px 0 6px;max-width:78ch;font-size:15px}.guide p{margin:5px 0 10px}.guide code{display:block;padding:12px 15px;border-radius:8px;background:#e4eeef;white-space:pre-wrap;overflow-wrap:anywhere}footer{gap:12px;flex-wrap:wrap;border-top:1px solid #ccdadd;padding:20px 0 30px;font-size:13px;color:var(--mute)}footer a{color:var(--pine)}
+[hidden]{display:none!important}.pop{animation:appear .23s ease-out}@keyframes appear{from{transform:translateY(4px);opacity:.35}to{transform:none;opacity:1}}
+@media(max-width:960px){.work{padding:23px 21px}.ticket{padding:22px 20px}.paper{padding:21px 20px 26px}.pick{font-size:14px;padding:11px 8px}.number{font-size:37px}.quick{gap:4px}.quick button{padding:7px 2px;font-size:13px}.shop{gap:9px}.shop h2{font-size:20px}.parcel{width:58px}.diff{font-size:14px}.example{grid-template-columns:1fr}.casewords{max-width:80ch}.row,.col,.cap{font-size:13px}.hero p{font-size:16px}}
+@media(max-width:760px){header,main,footer{width:min(93%,570px)}header{padding:13px 0}.brand{font-size:20px;gap:7px}.brand svg{width:29px;height:29px}nav{gap:12px}nav button,.repo{padding:5px 6px;font-size:13px}.repo{border:none;padding-right:0}.hero{margin:19px 0}h1{letter-spacing:-1px;font-size:clamp(27px,6.9vw,36px)}.hero p{font-size:15px;margin-top:7px}.stage{display:flex;flex-direction:column;border-radius:15px}.ticket{padding:15px 17px 17px;gap:10px}.shop h2{font-size:18px}.shop{gap:8px}.parcel{width:45px;height:42px}.shop p{font-size:13px}.paper{padding:13px 17px 11px;margin:0 0 3px;display:grid;grid-template-columns:1fr 1fr;column-gap:14px;align-items:center}.money{margin:2px 0 5px}.money button{width:34px;height:34px;font-size:20px}.number{font-size:26px;letter-spacing:-2px}.priceTitle{font-size:13px}.totals{font-size:13px;gap:4px;margin:0;grid-column:2}.totals b{font-size:17px}.quick{grid-column:1/-1;margin:7px 0 1px;gap:7px}.quick button{font-size:14px;min-height:35px}.total{font-size:14px;grid-column:2;grid-row:2;padding-top:3px;margin-top:1px}.total b{font-size:22px}.priceTitle{grid-row:1;grid-column:1}.money{grid-row:2;grid-column:1}.promised{grid-row:1}.note{grid-column:1/-1;grid-row:3;margin-top:5px;font-size:13px;text-align:center}.tHint{display:none}.work{padding:15px 17px 17px}.bar h2{font-size:18px}.picks{margin:8px 0 10px;gap:6px}.pick{padding:8px;font-size:14px;min-height:43px;gap:6px}.pick:before{width:12px;height:12px}.pick[aria-pressed=true]:before{border-width:4px}.diff{min-height:0;font-size:14px}.matrix{margin:15px 0 12px}.cell{min-height:52px;padding:6px 1px}.cell strong{font-size:17px}.cell small{font-size:11px}.cell:not(:disabled):after{right:6px;width:4px;height:4px}.col,.row,.cap{font-size:12px}.action{font-size:16px;padding:13px}.verdict{font-size:14px}.verdict b{font-size:17px}.afterNote{flex-wrap:wrap}.plain{font-size:13px}.plain td,.plain th{padding:9px 6px}summary{font-size:16px;gap:9px}.disclose{align-items:flex-start;margin:12px 0 16px}.realData{padding:8px}.casebtn{font-size:14px}.details{padding:16px 0}.details h2{font-size:18px}footer{font-size:12px}}
+@media(max-width:435px){.repo svg,nav .realLink{display:none}.repo{border:1px solid #cfdadb;min-height:33px;padding:4px 9px}.paper{padding-left:11px;padding-right:11px;column-gap:10px}.total{font-size:13px}.number{font-size:24px}.money{gap:2px}.shop p{font-size:12px}.ticket{padding:12px 13px 16px}.work{padding:15px 13px}.totals b{font-size:16px}.total b{font-size:19px}.row{font-size:12px}.casegroup{gap:6px}.casebtn{padding:9px 10px}.afterNote button{font-size:13px}}
+@media(max-width:355px){.money button{width:27px;height:29px}.paper{column-gap:7px}.number{font-size:21px}.pick{font-size:13px}.pick:before{display:none}.repo{font-size:12px}nav{gap:5px}.brand{font-size:18px}.totals{font-size:12px}.shop svg{width:39px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg aria-hidden="true" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#142f44"/><path d="M8 11h11M8 15h7M8 20l6 6 14-16" stroke="#c1efd7" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>PatchRetake</div>
+  <nav><button id="realTop" class="realLink" data-t="cases"></button><button id="lang" type="button" class="btn"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><circle cx="10" cy="10" r="8"/><ellipse cx="10" cy="10" rx="3.6" ry="8"/><path d="M2 10h16"/></svg><span data-t="lang"></span></button>
+  <a class="btn repo" href="https://github.com/xiezhengyang1990-beep/patchretake" target="_blank" rel="noopener noreferrer">GitHub<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 13L13 3M4 3h9v9"/></svg></a></nav>
+</header>
+<main>
+  <noscript>Enable JavaScript to try the fictional store. 请启用 JavaScript 体验虚构商店。</noscript>
+  <div class="hero"><h1 data-t="title"></h1><p data-t="intro"></p></div>
+  <div class="stage">
+    <section class="ticket" aria-labelledby="shop">
+      <div class="shop">
+        <svg class="parcel" aria-hidden="true" viewBox="0 0 84 80" stroke="#122d41" stroke-width="1.7" stroke-linejoin="round">
+          <path d="M5 21 41 5l36 15-35 18Z" fill="#fbdfaf"/><path d="M5 21v36l37 19V38Z" fill="#efb77f"/><path d="M42 38v38l35-20V20Z" fill="#cf8654"/>
+          <path d="m18.7 15 36.5 16.3v14.8l4-4 4 .3V27.1L27 11.4Z" fill="#f8f3da"/>
+          <path d="m7 29 31 15M9 54l8 4m-8-8 13 6" fill="none" opacity=".52"/>
+          <path d="M22 42l15 7v12l-15-7Z" fill="#fffef7" stroke-width="1"/>
+          <path d="M25 46v6m2-5v6m3-5v6m2-5v6m2-5v6" stroke-width="1"/>
+          <circle cx="68" cy="58" r="13" fill="#b1efd2" stroke-width="2"/><path d="m62 58 4 4 8-9" stroke-linecap="round" fill="none" stroke-width="3"/>
+        </svg>
+        <div><h2 id="shop" data-t="shop"></h2><p id="promise"></p></div>
+      </div>
+      <div class="paper">
+        <p class="priceTitle" data-t="amount" id="amountLabel"></p>
+        <div class="money"><button type="button" id="minus" data-aria="less">−</button><output id="price" class="number" aria-labelledby="amountLabel">¥100</output><button type="button" id="plus" data-aria="more">+</button></div>
+        <div class="quick" id="quick" role="group" data-aria="quick"></div>
+        <div class="totals promised"><span data-t="expected"></span><b id="due"></b></div>
+        <div class="totals total" id="actual"><span data-t="charged"></span><b id="fee"></b></div>
+        <p class="note" id="note" aria-live="polite" aria-atomic="true"></p>
+      </div>
+      <div class="tHint"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="9" cy="9" r="7"/><path d="M9 8v5M9 5v1"/></svg><p data-t="hint"></p></div>
+    </section>
+    <section class="work" aria-labelledby="choose">
+      <div class="bar"><h2 id="choose" data-t="choose"></h2><button type="button" class="minor" id="reset"><svg width="16" height="16" viewBox="0 0 18 18" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3v5h5M2.5 8a6.4 6.4 0 1 1 .9 5"/></svg><span data-t="reset"></span></button></div>
+      <div class="picks" id="picks" role="group" aria-labelledby="choose"></div>
+      <p class="diff" id="diff"></p>
+      <div class="matrix" id="matrix" role="group" data-aria="checks">
+        <div class="cap" data-t="runCount"></div><div class="col" data-t="old"></div><div class="col" data-t="new"></div>
+        <div class="row" data-t="original"></div><button type="button" class="cell" data-i="0"></button><button type="button" class="cell" data-i="1"></button>
+        <div class="row" data-t="revised"></div><button type="button" class="cell" data-i="2"></button><button type="button" class="cell" data-i="3"></button>
+      </div>
+      <div id="before"><button type="button" id="run" class="btn action" aria-controls="details"><svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 1.5 16 9 3 16.5Z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span data-t="run"></span></button><p class="beforeNote" data-t="before"></p></div>
+      <div id="after" hidden>
+        <div tabindex="-1" class="verdict" id="verdict" aria-live="polite" aria-atomic="true"><b id="verdictTitle"></b><span id="why"></span></div>
+        <div class="afterNote"><span data-t="after"></span><button id="next" type="button"></button></div>
+      </div>
+    </section>
+  </div>
+  <p class="disclose"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" stroke="#516d70" stroke-width="1.4" fill="none"><rect x="3" y="7" width="10" height="7" rx="2"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg><span data-t="privacy"></span></p>
+  <section id="details" class="details" hidden aria-labelledby="combo">
+    <div class="bar"><h2 id="combo" tabindex="-1"></h2><button id="back" class="minor" data-t="back"></button></div>
+    <p id="read" class="detailLabel"></p>
+    <table class="plain"><thead><tr><th data-t="test"></th><th data-t="input"></th><th data-t="due"></th><th data-t="got"></th><th data-t="status"></th></tr></thead><tbody id="rows"></tbody></table>
+    <p id="testnote" class="legend"></p>
+  </section>
+  <details id="real" class="story"><summary><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 3h16v18H4zM7 8h10M7 12h10M7 16h6"/></svg><span data-t="real"></span></summary>
+    <div class="casegroup" role="group" data-aria="cases"><button class="casebtn" id="click">Click</button><button class="casebtn" id="more-itertools">more-itertools</button></div>
+    <div class="example" aria-live="polite"><div class="casewords"><h3 id="caseTitle"></h3><p id="caseText"></p><p><code id="scope"></code></p><p id="sourceLinks"></p></div>
+    <div class="realData"><table class="plain"><thead><tr><th data-t="runCount"></th><th id="oldVer"></th><th id="newVer"></th></tr></thead><tbody id="caseRows"></tbody></table><p data-t="recorded"></p></div></div>
+  </details>
+  <details id="guide"><summary><svg width="21" height="21" stroke="currentColor" viewBox="0 0 24 24" fill="none" stroke-width="1.7" aria-hidden="true"><path d="M2 4h20v16H2zM6 9l3 3-3 3m5 0h6"/></svg><span data-t="guide"></span></summary>
+    <div class="guide"><p data-t="guide1"></p><code id="cmd">python3 -I -B PatchRetake.pyz ui</code><p data-t="guide2"></p><p data-t="guide3"></p>
+    <a id="fullTool" href="https://github.com/xiezhengyang1990-beep/patchretake" target="_blank" rel="noopener noreferrer" data-t="open"></a></div>
+  </details>
+</main>
+<footer><span data-t="footer"></span><a id="articleLink" href="case-study.html" data-t="article"></a><a href="https://github.com/xiezhengyang1990-beep/patchretake" target="_blank" rel="noopener noreferrer" data-t="source"></a></footer>
+<script id="store-engine">
+"use strict";
+// The four fictional edits have fixed test inputs. Only the shopper's order is adjustable.
+const edits = ["moved", "fixed", "weaker", "rule"];
+function shipping(code, total) {
+  if (code === "before" || code === "moved") return total > 100 ? 0 : 8;
+  if (code === "fixed" || code === "weaker") return total >= 100 ? 0 : 8;
+  if (code === "rule") return total >= 120 ? 0 : 8;
+  throw new RangeError("Unknown revision");
+}
+function policy(edit) { return edit === "rule" ? 120 : 100; }
+function receipt(edit, total) {
+  if (!Number.isInteger(total) || total < 0 || total > 999) throw new RangeError("Invalid order");
+  const due = total >= policy(edit) ? 0 : 8;
+  const actual = shipping(edit, total);
+  return {due, actual, extra:actual-due};
+}
+function suite(edit) {
+  const threshold = edit === "moved" || edit === "weaker" ? 101 : policy(edit);
+  return [[0,8],[65,8],[policy(edit)-1,8],[threshold,0],[150,0]];
+}
+function runSuite(test,code) {
+  const rows = suite(test).map(([amount,expected])=>{
+    const actual = shipping(code,amount);
+    return {amount,expected,actual,pass:actual===expected};
+  });
+  return {rows,score:rows.filter(r=>r.pass).length};
+}
+function compare(edit) {
+  if (!edits.includes(edit)) throw new RangeError("Unknown edit");
+  return ["before",edit].flatMap(test=>["before",edit].map(code=>runSuite(test,code)));
+}
+
+</script>
+<script>
+"use strict";
+const snapshots = {"more-itertools": {"before": "11.0.2", "after": "11.1.0", "scope": "NumericRangeTests", "counts": [{"pass": 18}, {"pass": 18}, {"fail": 1, "pass": 18}, {"pass": 19}]}, "click": {"before": "8.2.0", "after": "8.2.1", "scope": "test_options.py", "counts": [{"pass": 133}, {"pass": 133}, {"fail": 5, "pass": 139}, {"pass": 144}]}};
+const byId=id=>document.getElementById(id);
+const words={
+  en:{
+    lang:"中文",cases:"Real projects", title:"Five tests pass. Would you ship it?",
+    intro:"The store promises free shipping at ¥100. Try the exact amount, then check what the tests missed.",
+    shop:"The sample store", amount:"Order total", less:"Subtract one yuan", more:"Add one yuan",quick:"Try an order total",
+    expected:"Expected fee", charged:"Actual fee", hint:"Try ¥1 above or below the cutoff. The receipt changes. The five test orders stay the same.",
+    choose:"What changed?",reset:"Start over",checks:"Test results by code version",old:"Old code",new:"New code",runCount:"Passed",original:"Original tests",revised:"Revised tests",
+    run:"Run the original tests", before:"The usual run checks just the bottom-right box.",after:"Pick a score to see all five orders.",
+    test:"Test", input:"Order", due:"Expected", got:"Actual", status:"Result",back:"Back to edits",passed:"Pass",failed:"Fail",all:"All pass",fail:"failed",waiting:"Not run",
+    privacy:"Fictional example calculated in this browser. No installation, account or uploads. Your project is never opened.",
+    real:"See the results on two real Python projects",guide:"How can I check my own Python project?",
+    guide1:"The full Python app runs on your computer. Get the ZIP from the PatchRetake repository, unpack it and open Start.command on a Mac, or run this inside the folder.",
+    guide2:"Choose One folder → Save this version. Edit the same folder. Inspect the changes and wait for writes to finish before choosing Trust and review this change.",
+    guide3:"Use isolated, trusted projects without credentials or private data. Tests can access files and the network. Python 3.9+ required. Tested on Apple Silicon Macs.",
+    open:"Get the local Python tool on GitHub",recorded:"Recorded local runs, twice per combination. Python 3.13.13 and pytest 8.4.2. Counts are per run, limited to the selected tests.",
+    footer:"PatchRetake 0.3.0 preview",source:"Source on GitHub",article:"Read the case study",testNames:["Empty cart","Small order","Just below","Cutoff check","Large order"],
+    labels:["Change only the test","Fix the rule","Fix it, weaken the test","Change the policy"],
+    description:["The test order moves from ¥100 to ¥101. The checkout code stays the same.",
+      "Free shipping now starts at ¥100 instead of above it. The test still checks ¥100.",
+      "The code includes ¥100, but the test moves to ¥101. Could it catch the old mistake?",
+      "The store raises the cutoff to ¥120. The code and tests follow the new policy."],
+    titles:["The ¥100 order still costs ¥8 extra.","The fix holds at ¥100.","The fee is fixed. The test got weaker.","The policy changed. Review the old test."],
+    explain:["At ¥101 both versions ship free. Only the original ¥100 order exposes the charge.",
+       "Both suites pass on the fix. Both catch the old mistake at exactly ¥100. This covers the five orders shown.",
+       "The revised tests pass even on the broken code. Keep the ¥100 order so a future regression is visible.",
+       "The original test expects free shipping at ¥100. Confirm the new ¥120 policy before replacing that expectation."],
+    next:["Try the real fix","Try a weaker test","Change the policy","Try the first edit"],
+    relation:["Can the original tests reproduce the problem?","Does the edited code still meet the original requirement?","Would the revised tests have caught the old behavior?","What would a normal test run report?"],
+    caseTitles:["The flag was present. Why did it print False?","What happens when you reverse an empty range?"],
+    caseTexts:["With a typed boolean flag, passing --foo printed False in 8.2.0 and True in 8.2.1. Both invocations exited normally. Five failing inputs came from one parameterized test.",
+      "Reversing numeric_range(0) raised IndexError in 11.0.2 and produced an empty list in 11.1.0. Only the newer suite included this case."],
+    note:"These are fixed test inputs. Adjusting your order changes only the receipt.",
+    origPolicy:"The original test suite still uses ¥100. Check which policy is meant to apply."
+  },
+  zh:{
+    lang:"English",cases:"真实案例",title:"五项测试全过，能上线吗？",
+    intro:"商店承诺满 100 元包邮。试试刚好 100 元的订单，再看看测试漏了什么。",
+    shop:"示例商店",amount:"订单金额",less:"减一元",more:"加一元",quick:"选择订单金额",
+    expected:"约定运费",charged:"实际运费",hint:"试试把订单增减 1 元。小票会变，测试用的五笔订单保持不变。",
+    choose:"这次改了什么？",reset:"重新开始",checks:"两套测试在新旧程序上的结果",old:"旧程序",new:"新程序",runCount:"通过数",original:"原来的测试",revised:"改后的测试",
+    run:"用原来的测试再验一次",before:"平常只跑改后的测试，你看到的就是右下角。",after:"点任意分数，查看对应的五笔订单。",
+    test:"测试项",input:"订单",due:"预期运费",got:"实际运费",status:"结果",back:"返回选项",passed:"通过",failed:"失败",all:"全部通过",fail:"项失败",waiting:"未运行",
+    privacy:"本页用虚构订单在浏览器里计算，免安装、免登录，不上传数据，也不会读取你的项目。",
+    real:"看看两个真实 Python 项目的复测结果",guide:"怎么检查我自己的 Python 项目？",
+    guide1:"完整工具在自己的电脑上运行。到 GitHub 下载并解压项目，用 Mac 打开「启动验收.command」，或在解压目录运行下面的命令。",
+    guide2:"选「一个文件夹」，点「记住当前版本」，照常让 AI 在原文件夹里修改。等写入结束并检查改动后，点「信任并验收这次修改」。",
+    guide3:"完整工具需要 Python 3.9 及以上，已在 Apple Silicon Mac 测过。测试会执行代码，可能访问文件和网络，请只用无密钥、无私人数据的可信隔离项目。",
+    open:"到 GitHub 获取本机版",recorded:"来自本机实测，每种组合重复两次。环境为 Python 3.13.13 和 pytest 8.4.2。分数按单轮计算，仅代表选测部分。",
+    footer:"PatchRetake 0.3.0 预览版",source:"在 GitHub 看源码",article:"阅读英文实测文章",testNames:["空购物车","小额订单","门槛前一元","包邮检查","大额订单"],
+    labels:["只改测试金额","真正修好运费","修好了，但漏测","商家调整规则"],
+    description:["测试订单从 100 元挪到 101 元。收运费的代码一行没改。","把「超过 100 元」改成「满 100 元」。原来那笔 100 元的测试订单还在。","满 100 元已经免运费，但测试改用 101 元。如果旧错误回来，新题还能发现吗？","商家把包邮门槛提高到 120 元。新程序和新测试都按 120 元执行。"],
+    titles:["100 元的订单仍然多收 8 元。","刚好 100 元也包邮了。","运费修好了，测试却变弱了。","约定变了，需要人来判断。"],
+    explain:["101 元在新旧程序里都包邮。换回原来那笔 100 元订单，才看得到多收的运费。","两套测试在新版都通过，也都能在旧版抓住这笔多收的运费。结论只适用于这五笔订单。","把旧错误放回来，新题依然全过。建议保留 100 元那笔订单，防止以后再犯。","旧题要求满 100 元包邮。先确认商家确实改成了满 120 元，再决定是否更新旧题。"],
+    next:["看看真正修好","试试漏测门槛","看看规则变了","回到只改测试"],
+    relation:["原来的测试能重现旧错误吗？","新程序仍然满足原来的要求吗？","换上旧程序，改后的测试还能发现问题吗？","平时只运行最新版时，会看到什么？"],
+    caseTitles:["明明传了开关，怎么打印出 False？","倒过来读一个空数列，应该得到什么？"],
+    caseTexts:["给布尔型选项传入 --foo，8.2.0 输出 False，8.2.1 输出 True。两次都正常退出。失败的五种输入来自同一项参数化测试。","倒过来读 numeric_range(0)，11.0.2 会抛出 IndexError，11.1.0 返回空列表。新版测试专门增加了这一题。"],
+    note:"这里展示固定的五笔测试订单。调整上方的顾客金额只改变小票。",origPolicy:"旧题沿用满 100 元包邮的要求。先确认现在应该按哪份约定验收。"
+  }
+};
+const hash=location.hash.slice(1).split("/");
+let lang=hash[0]==="zh"?"zh":"en", choice=Math.max(0,edits.indexOf(hash[1])), amount=100, ran=false, selected=1, project=hash[1]==="range"?1:0;
+const txt=k=>words[lang][k], cash=n=>"¥"+n;
+const nodes=sel=>Array.from(document.querySelectorAll(sel));
+function put(id,val){byId(id).textContent=val}
+function mk(tag,text){let node=document.createElement(tag);node.textContent=text;return node}
+function press(node,state){node.setAttribute("aria-pressed",String(state))}
+function button(parent,fn){
+  const b=mk("button","");b.type="button";b.addEventListener("click",fn);byId(parent).append(b);return b;
+}
+function recordHash(){
+  const value=lang+"/"+edits[choice];
+  try {history.replaceState(null,"","#"+value)} catch(err){/* Offline previews may restrict History. */}
+}
+function guideMotion(el){
+  if(!matchMedia("(prefers-reduced-motion: reduce)").matches && el.animate)el.animate([{opacity:.55,transform:"translateY(3px)"},{opacity:1,transform:"none"}],{duration:180});
+}
+function ticket(){
+  const edit=edits[choice], cutoff=policy(edit), r=receipt(edit,amount), zh=lang==="zh";
+  put("promise",zh?"满 "+cutoff+" 元包邮，未满收 8 元":"Free from "+cash(cutoff)+", otherwise ¥8");
+  put("price",cash(amount));put("due",cash(r.due));put("fee",cash(r.actual));
+  byId("minus").disabled=amount===0;byId("plus").disabled=amount===999;
+  byId("actual").className="totals total "+(r.extra?"red":"green");
+  byId("note").className="note "+(r.extra?"red":"green");
+  const message=r.extra?(zh?"多收 8 元":"Overcharged by ¥8"):(zh?"这笔运费符合约定":"This fee matches the policy");
+  put("note",message+(edit==="moved"&&!r.extra?(zh?"，再试试 100 元。":". Try ¥100 next."):zh?"。":"."));
+  amountButtons.forEach((b,i)=>{const n=[cutoff-1,cutoff,cutoff+1,edit==="rule"?100:120][i];b.textContent=cash(n);b.dataset.price=String(n);press(b,n===amount)});
+}
+function changeAmount(n){amount=Math.min(999,Math.max(0,n));ticket();guideMotion(byId("fee"))}
+const amountButtons=[0,1,2,3].map(()=>{const b=button("quick",()=>changeAmount(Number(b.dataset.price)));return b});
+const picks=edits.map((edit,i)=>{const b=button("picks",()=>choose(i));b.className="pick";return b});
+function choose(i){
+  if(i===choice)return;
+  choice=i;amount=100;selected=i===2?2:1;
+  render();recordHash();guideMotion(ran?byId("verdict"):byId("diff"));
+}
+function tableRow(parent,values,cls=""){
+  const tr=mk("tr","");tr.className=cls;
+  values.forEach(v=>tr.append(mk("td",v)));parent.append(tr);
+}
+function scoreName(i){
+  return txt(i<2?"original":"revised")+" × "+txt(i%2===0?"old":"new");
+}
+const cells=nodes(".cell");
+function renderResults(){
+  const results=ran ? compare(edits[choice]) : [null,null,null,runSuite(edits[choice],edits[choice])];
+  cells.forEach((b,i)=>{
+    const found=ran||i===3, score=results[i]?.score;
+    const status=found?(score===5?txt("all"):(5-score)+" "+txt("fail")):txt("waiting");
+    const mark=found?score+" / 5":"–";
+    b.disabled=!ran;b.className="cell "+(found?(score===5?"good":"bad"):"empty");
+    b.setAttribute("aria-label",scoreName(i)+" "+mark+" "+status);
+    if(ran)press(b,i===selected);else b.removeAttribute("aria-pressed");
+    b.replaceChildren(mk("strong",mark),mk("small",status));
+  });
+  byId("before").hidden=ran;byId("after").hidden=!ran;byId("details").hidden=!ran;
+  if(!ran)return;
+  const [old,orig,rev]=results.map(o=>o.score);
+  const verdict=orig!==5?(policy(edits[choice])!==100?3:0):rev===5&&old<5?2:1;
+  byId("verdict").dataset.kind=verdict===1?"pass":"warn";
+  put("verdictTitle",txt("titles")[verdict]);put("why",txt("explain")[verdict]);put("next",txt("next")[choice]);
+  put("combo",scoreName(selected));put("read",txt("relation")[selected]);
+  const tb=byId("rows");tb.replaceChildren();
+  results[selected].rows.forEach((r,i)=>tableRow(tb,[txt("testNames")[i],cash(r.amount),cash(r.expected),cash(r.actual),txt(r.pass?"passed":"failed")],r.pass?"":"failRow"));
+  put("testnote",txt(choice===3?"origPolicy":"note"));
+}
+function renderReal(){
+  const key=project?"more-itertools":"click", item=snapshots[key];
+  const counts=item.counts.map(c=>c.pass+" / "+(c.pass+(c.fail||0)));
+  put("caseTitle",txt("caseTitles")[project]);put("caseText",txt("caseTexts")[project]);
+  put("scope",key+" · "+item.scope);put("oldVer",item.before);put("newVer",item.after);
+  press(byId("click"),!project);press(byId("more-itertools"),!!project);
+  const tb=byId("caseRows");tb.replaceChildren();
+  tableRow(tb,[txt("original"),...counts.slice(0,2)]);tableRow(tb,[txt("revised"),...counts.slice(2)]);
+  tb.lastElementChild.children[1].className="red";tb.lastElementChild.children[2].className="green";
+  const refs=byId("sourceLinks");refs.replaceChildren();
+  [item.before,item.after].forEach((version,i)=>{
+    const a=mk("a","PyPI "+version);a.href="https://pypi.org/project/"+key+"/"+version+"/";a.target="_blank";a.rel="noopener noreferrer";
+    if(i)refs.append(" · ");refs.append(a);
+  });
+}
+function render(){
+  document.documentElement.lang=lang==="zh"?"zh-CN":"en";document.title="PatchRetake · "+txt("title");
+  nodes("[data-t]").forEach(n=>n.textContent=txt(n.dataset.t));
+  nodes("[data-aria]").forEach(n=>n.setAttribute("aria-label",txt(n.dataset.aria)));
+  picks.forEach((b,i)=>{b.textContent=txt("labels")[i];press(b,choice===i)});
+  if(choice===3)document.querySelector('[data-t="intro"]').textContent=lang==="zh"?"包邮门槛改成了 120 元。试试 100 元和 120 元，看看旧题为什么会报错。":"The cutoff is now ¥120. Try ¥100 and ¥120 to see why an old test can fail after a policy change.";
+  put("diff",txt("description")[choice]);put("cmd","python3 -I -B PatchRetake.pyz ui"+(lang==="zh"?" --lang zh":""));
+  byId("fullTool").href="https://github.com/xiezhengyang1990-beep/patchretake"+(lang==="zh"?"/blob/main/README.zh-CN.md":"");
+  byId("articleLink").href="case-study.html#"+lang;
+  ticket();renderResults();renderReal();
+}
+function focusPanel(panel,title){
+  title.focus({preventScroll:true});panel.scrollIntoView({block:"start"});
+}
+byId("minus").onclick=()=>changeAmount(amount-1);
+byId("plus").onclick=()=>changeAmount(amount+1);
+byId("run").onclick=()=>{
+  ran=true;selected=choice===2?2:1;renderResults();guideMotion(byId("matrix"));
+  byId("verdict").focus({preventScroll:true});
+  const stage=document.querySelector(".stage");
+  if(stage.offsetHeight+18<innerHeight && stage.getBoundingClientRect().bottom>innerHeight)stage.scrollIntoView({block:"center"});
+  else if(byId("after").getBoundingClientRect().bottom>innerHeight)byId("after").scrollIntoView({block:"nearest"});
+};
+cells.forEach((b,i)=>b.onclick=()=>{if(ran){selected=i;renderResults();focusPanel(byId("details"),byId("combo"))}});
+byId("back").onclick=()=>focusPanel(document.querySelector(".stage"),picks[choice]);
+byId("next").onclick=()=>{
+  choose((choice+1)%4);
+  const view=document.querySelector(".stage");
+  if(view.getBoundingClientRect().top<-4)view.scrollIntoView({block:"start"});
+  picks[choice].focus({preventScroll:true});
+};
+byId("reset").onclick=()=>{choice=0;amount=100;ran=false;selected=1;project=0;byId("real").open=false;byId("guide").open=false;render();recordHash();if(document.querySelector(".stage").getBoundingClientRect().top<0)document.querySelector(".stage").scrollIntoView()};
+byId("lang").onclick=()=>{lang=lang==="zh"?"en":"zh";render();recordHash()};
+byId("realTop").onclick=()=>{byId("real").open=true;focusPanel(byId("real"),byId(project?"more-itertools":"click"))};
+byId("click").onclick=()=>{project=0;renderReal()};byId("more-itertools").onclick=()=>{project=1;renderReal()};
+render();
+if(hash[1]==="click"||hash[1]==="range"){byId("real").open=true;requestAnimationFrame(()=>byId("real").scrollIntoView())}
+
+</script>
+</body></html>
