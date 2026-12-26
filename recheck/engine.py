@@ -371,6 +371,9 @@ def experiment(a):
         (work / "worker.py").write_bytes(pkgutil.get_data("recheck", "worker.py"))
         states = [work / "old", work / "new"]
         meta = [snapshot(p, d) for p, d in zip(src, states)]
+        expected = getattr(a, "expected", None)
+        if expected and tuple(v["digest"] for v in meta) != expected:
+            raise ValueError("起点副本发生变化，本轮已停止")
         for s in states:
             if not (s / paths[0]).is_dir():
                 raise ValueError("两个项目均须包含指定测试目录")

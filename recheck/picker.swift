@@ -8,6 +8,7 @@ let args = CommandLine.arguments
 let english = args.dropFirst().first == "en"
 let after = args.last == "after"
 picker.message = english ? (after ? "Select the revised project" : "Select the original project") : (after ? "请选择修改后的项目文件夹" : "请选择修改前的项目文件夹")
+if args.last == "project" { picker.message = english ? "Choose a project folder" : "请选择项目文件夹" }
 picker.prompt = english ? "Select folder" : "选择文件夹"
 picker.canChooseFiles = false
 picker.canChooseDirectories = true

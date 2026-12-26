@@ -153,6 +153,18 @@ def section(d, index, en):
             ),
         }[d["demo"]]
     top += f'<div class="subject">{pre}<span class="chip">{word}</span></div><h1>{h(r["title"])}</h1><p class="lead">{h(summary)}</p>'
+    if d.get("single_folder"):
+        sf = d["single_folder"]
+        sub = t("单文件夹 · 起点 ", "One folder · saved ") + h(
+            sf["saved"].replace("T", " ").replace("+00:00", " UTC")
+        )
+        total, tests = d["changed_files"], d["changed_test_files"]
+        noun = "file" if total == 1 else "files"
+        counts = t(
+            f"共改动 {total} 个文件，其中 {tests} 个与测试有关",
+            f"{total} {noun} changed · {tests} in test paths",
+        )
+        top += '<p class="origin">' + sub + "　·　" + counts + "</p>"
     if summary != r["why"]:
         top += '<p class="muted">' + h(r["why"]) + "</p>"
     highlights = []

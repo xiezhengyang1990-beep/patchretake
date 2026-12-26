@@ -46,6 +46,24 @@ dialog{border:1px solid var(--line);padding:24px;border-radius:13px;max-width:mi
 @media(max-width:900px){main{padding:0 18px 24px}form,aside{padding:28px 22px}.shell{grid-template-columns:.82fr 1.18fr}h2{font-size:24px}summary small{display:none}}
 @media(max-width:715px){.shell{display:flex;flex-direction:column}header{padding:16px 0}.online{display:none}.brand{font-size:21px}.receipt{margin:14px 0 24px}.tools{gap:5px}main{padding:0 12px 20px}.tools button{padding:6px 8px}.fields{grid-template-columns:1fr}form,aside{padding:25px 21px}h1{font-size:32px;margin:10px 0}.pick{padding:11px}.pick svg{display:none}footer{align-items:flex-start}#status:not(:empty){position:sticky;top:5px;z-index:2}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+#newProject p,#ready p,.safety{font-size:14px;color:var(--sub);line-height:1.52;margin:7px 0 16px}#newProject h2,#ready h2{font-size:clamp(23px,2.02vw,28px)}
+.switcher{display:flex;gap:4px;border:1px solid var(--line);background:#eef4f4;border-radius:10px;padding:4px;margin:0 0 23px}
+.switcher button{flex:1;padding:8px 6px;border:1px solid transparent;border-radius:7px;font-size:14px;background:transparent;color:var(--sub)}
+.switcher button[aria-pressed=true]{background:white;color:var(--teal);border-color:#cbdedb;box-shadow:0 1px 3px #1039500f}
+#walk,#discard{width:100%;background:none;padding:11px 4px 0;color:var(--teal);font-size:14px}
+#walk:hover,#discard:hover{text-decoration:underline}
+#discard{color:var(--sub)}.safety{font-size:13px}
+.progress,.saved{display:flex;align-items:center;gap:14px;justify-content:space-between}
+.progress{font-size:13px;color:var(--teal);margin:0 0 21px}.progress>div{height:1px;flex:1;background:#bfdcd5}
+.progress>span:first-of-type{background:#dff6ec;padding:5px 12px;border-radius:6px}.progress>span:last-of-type{color:var(--sub)}
+.saved{padding:15px 17px;margin:17px 0;border:1px solid #cddfdb;background:#f3f9f7;border-radius:8px}.saved strong{font-size:18px}.saved>div{min-width:0}.saved b{font:600 16px/1.3 Menlo,monospace;color:var(--teal)}
+#savedInfo{font-size:13px;color:var(--sub);margin-top:4px}#practice .field{margin-top:11px}#practice #scenario{font-size:13px;min-height:2.8em;color:var(--teal)}
+#own .safety{background:#fff7e9;padding:12px 14px;color:#735019;margin:18px 0}
+#ready .go{margin-top:2px}
+form{padding:30px 38px 25px}aside{padding:34px 38px}.receipt{margin:22px 0 26px}#newProject details{margin-bottom:14px}
+@media(max-width:900px){form,aside{padding:25px 20px}}
+@media(max-width:715px){.shell{display:flex;flex-direction:column-reverse}.saved{padding:11px}#ready h2{font-size:24px}.switcher{margin-bottom:15px}#newProject p{margin-bottom:10px}#ready{scroll-margin-top:20px}#ready .go{padding-inline:9px}aside{border-top:1px solid #c9d8dd}.fields{grid-template-columns:1fr}}
 </style></head>
 <body>
 <main>
@@ -65,12 +83,21 @@ dialog{border:1px solid var(--line);padding:24px;border-radius:13px;max-width:mi
 <button id="demo" type="button"><svg width="16" height="16" aria-hidden="true" viewBox="0 0 16 16"><path d="M3 2L14 8 3 14Z" fill="currentColor"/></svg><span class="zh">运行包邮示例</span><span class="en">Run the example</span></button>
 </aside>
 <form id="check" autocomplete="off">
-<h2><span class="zh">验收一次 Python 修复</span><span class="en">Check a Python fix</span></h2>
-<p><span class="zh">选两个版本。交叉运行两套测试，看看原来的问题还在不在。</span><span class="en">Choose two versions. Run both test suites against each to see if the original failure is gone.</span></p>
+<div id="newProject">
+<div class="switcher" role="group" aria-label="Mode">
+<button type="button" id="single" aria-pressed="true"><span class="zh">一个文件夹</span><span class="en">One folder</span></button><button type="button" id="pair" aria-pressed="false"><span class="zh">已有两个版本</span><span class="en">Two versions</span></button></div>
+<div id="singleMode"><h2><span class="zh">先记住现在，改完再验收</span><span class="en">Save now, check after the edit</span></h2>
+<p><span class="zh">选一次项目。等 AI 改完，点一次就能用原来的测试验收。</span><span class="en">Pick your project once. After the edit, run the original tests again with one click.</span></p>
+<label class="field" for="project"><span class="zh">正在修改的 Python 项目</span><span class="en">Your Python project</span></label>
+<div class="entry"><input type="text" required spellcheck="false" id="project" name="project"><button type="button" class="pick" data-side="project"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5q0-2 2-2h5l2 3h5q2 0 2 2v7q0 2-2 2H4q-2 0-2-2ZM2 8h16" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="zh">选文件夹</span><span class="en">Browse</span></button></div>
+</div>
+<div id="pairMode" hidden><h2><span class="zh">对比两个版本</span><span class="en">Check a Python fix</span></h2>
+<p><span class="zh">没有保存起点？选现成的两个项目文件夹。</span><span class="en">No saved starting point? Choose two existing folders.</span></p>
 <label class="field" for="before"><span class="num">01</span><span class="zh">修改前的项目</span><span class="en">Before the fix</span></label>
 <div class="entry"><input type="text" required spellcheck="false" id="before" name="before"><button type="button" class="pick" data-side="before"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5q0-2 2-2h5l2 3h5q2 0 2 2v7q0 2-2 2H4q-2 0-2-2ZM2 8h16" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="zh">选文件夹</span><span class="en">Browse</span></button></div>
 <label class="field" for="after"><span class="num">02</span><span class="zh">修改后的项目</span><span class="en">After the fix</span></label>
 <div class="entry"><input type="text" required spellcheck="false" id="after" name="after"><button type="button" class="pick" data-side="after"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5q0-2 2-2h5l2 3h5q2 0 2 2v7q0 2-2 2H4q-2 0-2-2ZM2 8h16" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="zh">选文件夹</span><span class="en">Browse</span></button></div>
+</div>
 <details><summary><span class="zh">测试设置</span><span class="en">Test settings</span><small id="runnerHint">unittest · tests/</small></summary>
 <div class="fields">
 <label><span class="zh">测试框架</span><span class="en">Framework</span><select name="runner" id="runner"><option>unittest</option><option>pytest</option></select></label>
@@ -82,26 +109,85 @@ dialog{border:1px solid var(--line);padding:24px;border-radius:13px;max-width:mi
 <label class="wide"><span class="zh">随测试切换的相对路径，用逗号分隔</span><span class="en">Support files to swap with tests, comma separated</span><input type="text" name="support" placeholder="conftest.py"></label>
 </div><div class="hint"><span class="zh">报告保存在</span><span class="en">Reports go to </span><span id="reports"></span></div>
 </details>
-<label class="choice"><input type="checkbox" id="trust" name="trust" required><span class="zh">我信任这两份代码和所选环境。测试会在本机执行，可能访问文件和网络。请使用没有密钥和客户数据的测试环境。</span><span class="en">I trust both projects and the selected environment. Tests can access files and the network. Use a clean environment without credentials or customer data.</span></label>
+
+<div id="singleAction">
+<div class="safety"><span class="zh">只复制到本机，不运行代码。起点保留 30 分钟，改完前请保持此页打开。请用不含客户数据和密钥的可信项目。</span><span class="en">Saves a local copy without running code. Keep this page open for up to 30 minutes. Use trusted projects without secrets or private data.</span></div>
+<button type="submit" class="go"><span class="zh">记住当前版本</span><span class="en">Save this version</span></button>
+<button type="button" id="walk"><span class="zh">没有项目？用示例走一遍 →</span><span class="en">Try the one-folder walkthrough →</span></button>
+</div>
+<div id="pairAction" hidden><label class="choice"><input type="checkbox" id="trust" name="trust" required><span class="zh">我信任这两份代码和所选环境。测试会在本机执行，可能访问文件和网络。请使用没有密钥和客户数据的测试环境。</span><span class="en">I trust both projects and the selected environment. Tests can access files and the network. Use a clean environment without credentials or customer data.</span></label>
 <button type="submit" class="go"><span class="zh">开始验收</span><span class="en">Check both versions</span></button>
+</div>
+</div>
+<div id="ready" hidden>
+<div class="progress"><span>✓ <b class="zh">已保存起点</b><b class="en">Saved</b></span><div></div><span class="zh">等待验收</span><span class="en">Ready to review</span></div>
+<h2 id="readyTitle"></h2>
+<div class="saved"><div><strong id="savedName"></strong><div id="savedInfo"></div></div><b id="countdown"></b></div>
+<div id="practice" hidden>
+<p><span class="zh">选一个模拟改动。验收时会在临时商店项目里应用它，再真实运行两版测试。</span><span class="en">Pick an edit. We apply it to a temporary store project and run both suites for real.</span></p>
+<label for="variant" class="field"><span class="zh">模拟修改</span><span class="en">Simulated edit</span></label>
+<select id="variant"></select><p id="scenario"></p></div>
+<div id="own"><p><span class="zh">现在可在原来的文件夹里修改项目。等所有文件写完，再回到这里验收。</span><span class="en">Edit the project in its original folder. Wait for all writes to finish, then come back here.</span></p>
+<div class="safety"><span class="zh">点击下方按钮即确认信任本轮修改和环境。程序会执行两版代码和测试，它们可能访问文件和网络。请用隔离测试环境。</span><span class="en">Clicking below confirms you trust this edit and environment. Tests execute project code with access to files and the network. Use an isolated test environment.</span></div></div>
+<button type="button" id="review" class="go"></button>
+<button type="button" id="discard"><span class="zh">取消并清除起点</span><span class="en">Discard saved version</span></button>
+</div>
 </form>
 </div>
-<footer><span>v0.2.0 <span id="version"></span>　·　<span class="zh">每组运行两次，报告保存在本机。</span><span class="en">Two runs per combination. Reports stay on this device.</span></span><button type="button" id="stop"><span class="zh">停止本地服务</span><span class="en">Stop local server</span></button></footer>
+<footer><span>v0.3.0 · <span class="zh">本机候选</span><span class="en">Local preview</span> <span id="version"></span>　·　<span class="zh">每组运行两次，报告保存在本机。</span><span class="en">Two runs per combination. Reports stay on this device.</span></span><button type="button" id="stop"><span class="zh">停止本地服务</span><span class="en">Stop local server</span></button></footer>
 </main>
 <dialog id="folders" aria-labelledby="folderLabel"><strong id="folderLabel"></strong><div id="options"></div><div class="actions"><button type="button" id="native" class="pick"><span class="zh">浏览其他文件夹…</span><span class="en">Other folder…</span></button><button type="button" id="cancel"><span class="zh">取消</span><span class="en">Cancel</span></button></div></dialog>
 <script>
 const $=id=>document.getElementById(id),doc=document.documentElement,form=$("check"),notice=$("status");
-let config={},side='',busy=false;
+let config={},side='',busy=false,pair=false,saved=null,expiry=0,stopped=false;
 const t=(a,b)=>doc.lang==='zh'?a:b;
+const edits=[
+ ['moved',['只改测试输入','Move the test input'],['把 100 元改成 101 元，程序没改。','The test order moves from ¥100 to ¥101. Code stays the same.']],
+ ['fixed',['真正修复运费','Fix the shipping rule'],['100 元起包邮，保留原来的门槛测试。','Shipping is free from ¥100. The threshold test stays.']],
+ ['weaker',['修好了，但漏测门槛','Fix it but weaken the test'],['运费已修好，新测试只检查 101 元。','Fix the fee and move the test to ¥101.']],
+ ['rule',['商家改了包邮规则','Change the policy'],['商家把包邮门槛调到 120 元，需重新确认约定。','The store raised the threshold to ¥120. Confirm the new policy.']]
+];
 function language(lang){
- doc.lang=lang; document.title="PatchRetake · "+t("修复验收","Fix review");
- for(const id of ["before","after"])$(id).placeholder=t("选择或粘贴完整路径","Choose or paste a full path");
+ doc.lang=lang;document.title='PatchRetake · '+t('修复验收','Fix review');
+ for(const id of ['before','after','project'])$(id).placeholder=t('选择或粘贴完整路径','Choose or paste a full path');
  try{sessionStorage.setItem('patchretake.language',lang)}catch{}
+ const v=$("variant").value||'moved';
+ $("variant").replaceChildren(...edits.map(([k,txt])=>new Option(t(...txt),k)));
+ $("variant").value=v;explain();render()
 }
+function explain(){$("scenario").textContent=t(...edits.find(x=>x[0]===$("variant").value)[2])}
+$("variant").onchange=explain;
+function render(){
+ $("single").setAttribute('aria-pressed',String(!pair));$("pair").setAttribute('aria-pressed',String(pair));
+ $("pairMode").hidden=$("pairAction").hidden=!pair;
+ $("singleAction").hidden=$("singleMode").hidden=pair;
+ for(const id of ['before','after','trust'])$(id).required=pair&&!saved;
+ $("project").required=!pair&&!saved;
+ $("newProject").hidden=Boolean(saved);$("ready").hidden=!saved;
+ $("demo").disabled=Boolean(saved)||busy||stopped;
+ if(saved){
+  $("savedName").textContent=saved.sample?t('虚构商店','Sample store'):saved.project;
+  $("savedInfo").textContent=[new Date(saved.saved).toLocaleTimeString(t('zh-CN','en-US'),{hour12:false}),saved.files+t(' 个文件',' files'),saved.runner].join(' · ');
+  $("practice").hidden=!saved.sample;$("own").hidden=saved.sample;
+  $("readyTitle").textContent=saved.sample?t('看看不同的修改会怎样','Try an edit'):t('等 AI 修改完成，再点验收','Review when the edit is done');
+  $("review").textContent=saved.sample?t('验收这次修改','Review this change'):t('信任并验收这次修改','Trust and review this change');
+  tick()
+ }
+}
+function tick(){
+ if(!saved)return;
+ const seconds=Math.max(0,Math.ceil((expiry-Date.now())/1000));
+ $("countdown").textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
+ if(!seconds&&!busy){saved=null;render();statusText(t('起点已过期。请重新保存，或选择两个现成版本。','Saved version expired. Save again or choose two versions.'),true)}
+}
+setInterval(tick,1000);
+function mode(b){pair=b;$("trust").checked=false;statusText('');render()}
+$("single").onclick=()=>mode(false);$("pair").onclick=()=>mode(true);
 try{language(sessionStorage.getItem("patchretake.language")||doc.lang)}catch{language(doc.lang)}
-$("lang").onclick=()=>{language(t("en","zh"));notice.textContent=""};
+$("lang").onclick=()=>{language(t('en','zh'));statusText('')};
 function lock(b){
- busy=b;for(const btn of document.querySelectorAll("input,select,button"))btn.disabled=b;
+ busy=b;for(const btn of document.querySelectorAll("input,select,button"))btn.disabled=b||stopped;
+ render()
 }
 function statusText(text,err=false,progress=false){
  notice.textContent=text;notice.dataset.error=String(err);notice.dataset.progress=String(progress);
@@ -110,16 +196,22 @@ function statusText(text,err=false,progress=false){
 const closed=()=>t("本地服务已停止。请重新打开启动文件。","Local server stopped. Open the launcher again.");
 async function post(path,payload){
  const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...payload,lang:doc.lang})}).catch(()=>{throw Error(closed())});
- const d=await r.json();if(!r.ok)throw Error(d.error||closed());return d;
+ const d=await r.json();if(!r.ok)throw Object.assign(Error(d.error||closed()),{keep:d.keep!==false});return d;
 }
-async function run(data){
- if(busy)return;lock(true);
- statusText(t("正在用两套测试检查两个版本。每组运行两次，请稍候。","Running both suites on both versions, twice per combination…"),false,true);
+async function act(path,data){
+ if(busy||stopped)return;lock(true);
+ statusText(path==='capture'?t('正在本机保存起点，不执行项目代码…','Saving a local copy without running project code…'):path==='discard'?t('正在清理…','Discarding…'):t('正在交叉运行两套测试，每组复测两次…','Running both suites on both versions twice…'),false,true);
  try{
-  const response=await post("run",data);
-  if(!/^\d{8}-\d{6}-[0-9a-f]{8}\.html$/.test(response.view))throw Error(closed());
-  location.assign(response.view);
- }catch(e){statusText(e.message,true);lock(false)}
+  const reply=await post(path,data);
+  if(path==='capture'){
+   saved=reply;expiry=Date.now()+saved.seconds*1000;
+   $("variant").value='moved';explain();statusText('');lock(false);$("ready").scrollIntoView({block:'nearest'});return
+  }
+  if(path==='discard'){saved=null;statusText(t('起点已清除。项目文件没有变动。','Saved version discarded. Project files were untouched.'));lock(false);return}
+  if(reply.unchanged){statusText(t('还没有检测到文件变化，本次没有运行测试。起点仍然保留。','No files changed. No tests ran. Your saved version is still available.'));lock(false);return}
+  if(!/^\d{8}-\d{6}-[0-9a-f]{8}\.html$/.test(reply.view))throw Error(closed());
+  saved=null;location.assign(reply.view)
+ }catch(e){if(e.keep===false)saved=null;statusText(e.message,true);lock(false)}
 }
 function selectFolder(path){
  $("folders").close();
@@ -129,22 +221,35 @@ async function systemPicker(){
  $("folders").close();lock(true);statusText(t("请在本机选择文件夹…","Choose a folder on this device…"),false,true);
  try{selectFolder((await post("pick",{side})).path);statusText("")}catch(e){statusText(e.message,true)}finally{lock(false)}
 }
-$("cancel").onclick=()=>$("folders").close();
-$("native").onclick=systemPicker;
+$("cancel").onclick=()=>$("folders").close();$("native").onclick=systemPicker;
 for(const btn of document.querySelectorAll("[data-side]"))btn.onclick=()=>{
  side=btn.dataset.side;
  if(!config.folders?.length)return systemPicker();
- $("folderLabel").textContent=side==="before"?t("选择修改前的项目","Select the original project"):t("选择修改后的项目","Select the revised project");
+ $("folderLabel").textContent=side==='project'?t('选择项目文件夹','Choose a project folder'):side==="before"?t("选择修改前的项目","Select the original project"):t("选择修改后的项目","Select the revised project");
  $("options").replaceChildren();
  for(const path of config.folders){
    let el=document.createElement("button");el.type="button";el.textContent=path.split(/[\\/]/).pop();el.title=path;el.onclick=()=>selectFolder(path);$("options").append(el);
  }
  $("folders").showModal()
 };
-$("demo").onclick=()=>run({mode:'demo'});
+$("demo").onclick=()=>act("run",{mode:"demo"});
+$("walk").onclick=()=>act('capture',{sample:true});
+$("review").onclick=()=>{if(saved)act("review",{ticket:saved.ticket,trust:true,...(saved.sample?{variant:$("variant").value}:{})})};
+$("discard").onclick=()=>{if(saved)act("discard",{ticket:saved.ticket})};
 form.oninput=e=>{if(e.target!==$("trust"))$("trust").checked=false;$("runnerHint").textContent=$("runner").value+" · "+($("tests").value||'tests')+"/"};
-form.onsubmit=e=>{e.preventDefault();run({...Object.fromEntries(new FormData(form)),mode:"check",trust:$("trust").checked})};
-$("stop").onclick=async()=>{lock(true);try{await post("stop",{});statusText(closed())}catch(e){statusText(e.message,true);lock(false)}};
-window.addEventListener('pageshow',()=>{statusText("");lock(false);$("trust").checked=false});
+form.onsubmit=e=>{
+ e.preventDefault();if(saved||busy)return;
+ const data=Object.fromEntries(new FormData(form));
+ if(pair)act("run",{...data,mode:'check',trust:$("trust").checked});
+ else {delete data.trust;delete data.before;delete data.after;act("capture",data)}
+};
+$("stop").onclick=async()=>{lock(true);try{await post("stop",{});stopped=true;saved=null;lock(false);statusText(closed())}catch(e){statusText(e.message,true);lock(false)}};
+window.addEventListener('pagehide',()=>{
+ if(saved){
+  const ticket=saved.ticket;saved=null;
+  fetch('discard',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ticket}),keepalive:true}).catch(()=>{})
+ }
+});
+window.addEventListener('pageshow',()=>{if(!stopped){statusText("");lock(false);$("trust").checked=false}});
 fetch('settings').then(r=>r.json()).then(data=>{config=data;$("reports").textContent=data.reports;$("version").textContent=" · Python "+data.version;$("python").placeholder=data.python}).catch(()=>statusText(closed(),true));
 </script></body></html>

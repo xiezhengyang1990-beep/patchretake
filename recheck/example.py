@@ -7,7 +7,9 @@ CODE = """def delivery(total):
     return 0 if total {op} {threshold} else 8
 """
 TESTS = """from unittest import TestCase
+
 from checkout import delivery
+
 
 class Delivery(TestCase):
     def test_empty(self):

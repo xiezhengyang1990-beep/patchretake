@@ -1,28 +1,54 @@
 # PatchRetake
 
-[简体中文](README.zh-CN.md) · Python 3.9+ · local preview 0.2.0
+**Did the AI fix your Python code, or just change the test?**
 
-**All five tests pass. A customer still pays ¥8 too much.**
+PatchRetake saves your original tests and runs them again after the edit. In this example, all five revised tests pass. A customer still pays ¥8 for shipping on a ¥100 order because the test now checks ¥101.
 
-In this fictional example, a coding assistant moves a shipping test from ¥100 to ¥101. The order at the free-shipping threshold now slips through. Run the original test against the edited code. Would you accept the fix?
+[简体中文](README.zh-CN.md) · **0.3.0 preview** · Python 3.9+ · unittest and pytest
 
-![A 16-second replay shows 5 of 5 revised tests passing, 4 of 5 original tests passing and an unexpected ¥8 delivery fee.](docs/demo.gif)
+![In 16 seconds, compare a changed test with a real fix. The shipping fee on the same order is ¥8 or ¥0.](docs/demo.gif)
 
-[Open the example report](docs/example.html) in a browser after downloading the folder. The order is fictional. The figures come from executing both versions.
+## Try it with a fictional order
 
-## Try the example
-
-**Mac** · Unpack the folder. Open `Start.command` and choose **Run the example**. The Chinese launcher is `启动验收.command`. The Mac needs a working Python 3.9 or later. The scripts are unsigned. If local policy blocks a launcher, review the source and use the command below in a trusted environment.
-
-**Terminal** · From this folder, run one command. No package installation, model or account is required for the sample.
+Download the folder from **Code → Download ZIP** and unpack it. On a Mac with Python 3.9+, open `Start.command`. Or run this command in the extracted folder.
 
 ```sh
 python3 -I -B PatchRetake.pyz ui
 ```
 
-**Prefer source?** Run `python3 -I -B . ui`. The sample runs Python code locally. The HTML and JSON reports go into a new folder under `~/PatchRetake Reports/`. Stop the local server with the button or Ctrl+C. It also stops after 30 idle minutes. The saved HTML works offline and has a language switch.
+1. Choose **Try the one-folder walkthrough**. No project, API key or model needed.
+2. Leave **Move the test input** selected and click **Review this change**. The revised tests pass 5/5. The original tests pass 4/5 and the customer still pays ¥8.
+3. Choose **New check** and repeat with **Fix the shipping rule**. Both sets pass 5/5 on the new code. Shipping is ¥0.
 
-## Check your own patch
+[Compare all four outcomes](docs/example.html) by opening the downloaded HTML file in a browser, even without Python. The interface simulates the edits on a temporary store. It runs real tests.
+
+The launchers are unsigned. Review the source before running it. The source command is `python3 -I -B . ui`. Each review writes HTML and JSON reports to a new folder under `~/PatchRetake Reports/`. Stop the local server with the button or Ctrl+C. It also stops after 30 idle minutes.
+
+## Review a real fix in one folder
+
+1. Choose **One folder** and select a trusted project. The Mac launcher lists sample folders first. Choose **Other folder…** or paste an absolute path.
+2. Set the runner, interpreter and test directory under **Test settings**. An optional independent JSON expectation is frozen at this point. Choose **Save this version**. This copies files locally without executing the project.
+3. Keep the page open. Edit the project in place. Wait for all writes to finish. Review and trust the changes before selecting **Trust and review this change**. Tests can use files and the network. Use an isolated environment with no credentials, production access or private data.
+4. Read the report, then save a new starting point for the next turn. A no-change result keeps your starting point and runs no tests.
+
+One saved version per local server, with a 30-minute lifetime. The copy includes eligible uncommitted changes. Other edits made in the same interval count too. The app cannot determine authorship. Discarding, finishing a review or stopping the server clears the temporary copy. Closing or refreshing the page attempts cleanup. Abrupt termination can leave temporary data behind. Stop and restart the service if the original tab is lost. There is no automatic project restore or commit.
+
+[See the one-folder screen](docs/one-folder-en.jpg). This is the recommended workflow for an existing editor or AI chat. The app never installs hooks or starts an AI client.
+
+**Optional CLI experiment** · [Review a single Codex CLI or Claude Code task](examples/integrations/README.md). The separate script asks before starting a client and again before running the tests. A real client uses its own account, permissions and billing. The integration was exercised against a local reply fixture with scripted edits. Live model editing and automatic hooks are unverified.
+
+## What an ordinary test run misses
+
+| Selected tests | Revised tests on old code | Same tests on new code |
+| --- | ---: | ---: |
+| Click 8.2.0 → 8.2.1 · `test_options.py` | 139/144 | 144/144 |
+| more-itertools 11.0.2 → 11.1.0 · `NumericRangeTests` | 18/19 | 19/19 |
+
+These are local checks of selected tests on published Python sources. The original tests passed on both versions. The revised tests reproduced failures on the older code. One-folder and two-folder runs agreed. The projects have no stated connection to PatchRetake.
+
+## Two folders
+
+Choose **Two versions** if the edit has already happened.
 
 1. Prepare two trusted folders, each with the code and the tests from its own revision. Both should contain a separate `tests/` directory. Use a clean environment with no credentials, production access or customer data. **Running tests executes project code. It can read files and use the network. Temporary copies are not an OS sandbox.**
 2. Choose **Browse** twice. The launchers also list the sample folders. For a quick positive check, choose `before` and `fixed`. Choose **Other folder…** or paste absolute paths for your own project. On macOS the native picker needs Swift and AppKit. Pasting works without the picker.
@@ -74,9 +100,11 @@ Tested on macOS arm64 with Python 3.9 and 3.13. Other platforms have not been ve
 python3 -I -B build.py local-copy.pyz
 RECHECK_TARGET="$PWD/local-copy.pyz" python3 -I -B spec/test_cli.py
 RECHECK_TARGET="$PWD/local-copy.pyz" python3 -I -B spec/test_ui.py
+RECHECK_TARGET="$PWD/local-copy.pyz" python3 -I -B spec/test_session.py
+python3 -I -B spec/test_client.py
 ```
 
-Run these checks in both a standard-library environment and a pytest environment for full conditional coverage. The UI tests bind only to loopback. The packaged Python archive can be inspected as a ZIP. The internal module is still named `recheck`.
+Run these checks in both a standard-library environment and a pytest environment for full conditional coverage. The UI tests bind only to loopback. The packaged Python archive can be inspected as a ZIP. The client tests run offline using the included `PatchRetake.pyz` and simulated processes.
 
 ## A useful reply
 

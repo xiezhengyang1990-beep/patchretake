@@ -115,6 +115,17 @@ pattern 只能指向测试文件名|The pattern must be a file name.
 请选择绝对路径|Use full, absolute paths.
 请用项目外的 Python 解释器|Select the path of an external Python interpreter.
 无法打开系统选择框，请粘贴完整路径|The system picker is unavailable. Paste the full path.
+未找到本轮起点，请重新保存或选择两个文件夹|No matching starting point. Save again or choose two folders.
+复制期间文件有变化，请等写入结束后重试|Files may still be changing. Wait until writes finish and try again.
+所选目录已被替换，请重新保存起点|The project directory was replaced. Save a new starting point.
+起点副本发生变化，本轮已停止|The saved inputs changed. Check stopped.
+项目缺少测试目录，请检查测试设置|Test directory missing. Check your settings.
+请先确认信任本轮代码与测试环境|Confirm trust in the project and its environment before running tests.
+请只选择项目文件夹，不要选择主目录、磁盘或临时目录根路径|Choose a project, not a home, disk or temporary root.
+Python 环境已变化，请重新保存起点|The Python interpreter changed. Save a new starting point.
+复测时项目又有改动，未签发报告，请重新保存起点|The project changed again during testing. No report was issued. Save a new starting point.
+已有起点，请在原页面验收或取消|A starting point already exists. Review or discard it in the original tab.
+请先选择一个项目文件夹|Choose a project folder first.
 参数有误，请检查填写内容|Check your inputs and try again.
 无法创建报告，请检查文件和权限|Could not create the report. Check the files and permissions.
 请等待本次复测结束|Wait for the current check to finish.""".splitlines()

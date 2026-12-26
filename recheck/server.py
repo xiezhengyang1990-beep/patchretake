@@ -11,15 +11,16 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from .cli import parser, run
+from .cli import parser, run, save, verify
 from .language import issue
+from .session import MISSING, SavedVersion
 from .view import asset
 
 INVALID = "参数有误，请检查填写内容"
 
 
 def choose(lang, side):
-    if side not in ("before", "after"):
+    if side not in ("before", "after", "project"):
         raise ValueError(INVALID)
     try:
         if sys.platform == "darwin":
@@ -119,6 +120,7 @@ class Local(ThreadingHTTPServer):
                 if not p.name.startswith(".") and not p.is_symlink() and p.is_dir()
             )[:200]
         self.busy = threading.Lock()
+        self.saved = None
         self.issued = {}
         self.access = time.monotonic()
         self.key = "/" + secrets.token_urlsafe(24) + "/"
@@ -129,9 +131,29 @@ class Local(ThreadingHTTPServer):
         self.timeout = 0.5
         self.done = False
 
+    def discard(self):
+        if self.saved is not None:
+            self.saved.close()
+            self.saved = None
+
+    def expire(self):
+        if self.saved is not None and (
+            self.saved.used or time.monotonic() >= self.saved.deadline
+        ):
+            self.discard()
+
+    def server_close(self):
+        super().server_close()
+        self.discard()
+
     def serve_local(self):
         while not self.done:
             self.handle_request()
+            if self.busy.acquire(blocking=False):
+                try:
+                    self.expire()
+                finally:
+                    self.busy.release()
             if self.busy.locked():
                 self.access = time.monotonic()
             elif time.monotonic() - self.access > 1800:
@@ -224,7 +246,7 @@ class Handler(BaseHTTPRequestHandler):
         ):
             return self.send({}, 403)
         cmd = self.path[len(s.key) :]
-        if cmd not in ("run", "pick", "stop"):
+        if cmd not in ("run", "pick", "stop", "capture", "discard", "review"):
             return self.send({}, 404)
         lang = s.options.lang
         acquired = False
@@ -240,7 +262,11 @@ class Handler(BaseHTTPRequestHandler):
             if not acquired:
                 return self.send({"error": issue("请等待本次复测结束", lang)}, 409)
             s.access = time.monotonic()
+            s.expire()
+            if s.done:
+                return self.send({}, 410)
             if cmd == "stop":
+                s.discard()
                 self.send({"done": True})
                 s.done = True
                 return
@@ -248,8 +274,42 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send({"path": choose(lang, data.get("side"))})
             identifier = time.strftime("%Y%m%d-%H%M%S-") + secrets.token_hex(4)
             folder = s.reports / identifier
-            a = request_options(data, folder, lang)
-            result = run(a)
+            if cmd == "capture":
+                if s.saved is not None:
+                    raise ValueError("已有起点，请在原页面验收或取消")
+                sample = data.get("sample", False)
+                if not isinstance(sample, bool):
+                    raise ValueError(INVALID)
+                if sample:
+                    src = str(folder)
+                    if set(data) - {"sample", "lang"}:
+                        raise ValueError(INVALID)
+                    inputs = {}
+                else:
+                    src = data.get("project")
+                    if not src:
+                        raise ValueError("请先选择一个项目文件夹")
+                    inputs = data
+                # Parsing the same test settings must never launch a worker.
+                options = request_options(
+                    dict(inputs, mode="check", before=src, after=src, trust=True), folder, lang
+                )
+                s.saved = SavedVersion(options, sample)
+                return self.send(s.saved.info())
+            if cmd in ("discard", "review"):
+                if s.saved is None:
+                    raise ValueError(MISSING)
+                s.saved.valid(data.get("ticket"))
+                if cmd == "discard":
+                    s.discard()
+                    return self.send({"discarded": True})
+                result = s.saved.review(data, folder, lang, verify, save)
+                if result is None:
+                    return self.send({"unchanged": True})
+                s.discard()
+            else:
+                a = request_options(data, folder, lang)
+                result = run(a)
             for ext in (".html", ".json"):
                 s.issued[identifier + ext] = folder / ("report" + ext)
             return self.send(
@@ -260,7 +320,13 @@ class Handler(BaseHTTPRequestHandler):
                 }
             )
         except (OSError, RuntimeError, OverflowError, TypeError, ValueError) as ex:
-            return self.send({"error": issue(ex, lang)}, 400)
+            keep = False
+            if acquired:
+                s.expire()
+                keep = bool(
+                    s.saved and isinstance(data, dict) and data.get("ticket") == s.saved.ticket
+                )
+            return self.send({"error": issue(ex, lang), "keep": keep}, 400)
         finally:
             if acquired:
                 s.access = time.monotonic()

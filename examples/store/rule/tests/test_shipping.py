@@ -1,5 +1,7 @@
 from unittest import TestCase
+
 from checkout import delivery
+
 
 class Delivery(TestCase):
     def test_empty(self):
