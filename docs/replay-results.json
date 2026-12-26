@@ -1,0 +1,171 @@
+{
+  "build": "26025acc206aef4c6769e55bd8e3260ef377fbbe",
+  "pyz": "3d98a765f39b6a319196d252dd30c959102c14e45e9787dd80521edfa6fa8c66",
+  "python": "3.13.13",
+  "projects": {
+    "more-itertools": {
+      "before": "11.0.2",
+      "after": "11.1.0",
+      "scope": "NumericRangeTests",
+      "counts": [
+        {
+          "pass": 18
+        },
+        {
+          "pass": 18
+        },
+        {
+          "fail": 1,
+          "pass": 18
+        },
+        {
+          "pass": 19
+        }
+      ],
+      "code": "NEW_TEST_PROVES",
+      "failures": {
+        "tests/test_more.py::NumericRangeTests::test_empty_reversed": [
+          "fail",
+          "IndexError"
+        ]
+      },
+      "repetitions": 2,
+      "unchanged": true,
+      "prior_matches": true,
+      "pytest": "8.4.2",
+      "probe": [
+        "IndexError",
+        "[]"
+      ]
+    },
+    "click": {
+      "before": "8.2.0",
+      "after": "8.2.1",
+      "scope": "test_options.py",
+      "counts": [
+        {
+          "pass": 133
+        },
+        {
+          "pass": 133
+        },
+        {
+          "fail": 5,
+          "pass": 139
+        },
+        {
+          "pass": 144
+        }
+      ],
+      "code": "NEW_TEST_PROVES",
+      "failures": {
+        "tests/test_options.py::test_flag_value_is_correctly_set[opts1-True-True]": [
+          "fail",
+          "AssertionError"
+        ],
+        "tests/test_options.py::test_flag_value_is_correctly_set[opts3-True-False]": [
+          "fail",
+          "AssertionError"
+        ],
+        "tests/test_options.py::test_flag_value_is_correctly_set[opts5-True-True]": [
+          "fail",
+          "AssertionError"
+        ],
+        "tests/test_options.py::test_flag_value_is_correctly_set[opts7-True-False]": [
+          "fail",
+          "AssertionError"
+        ],
+        "tests/test_options.py::test_flag_value_is_correctly_set[opts9-True-True]": [
+          "fail",
+          "AssertionError"
+        ]
+      },
+      "repetitions": 2,
+      "unchanged": true,
+      "prior_matches": true,
+      "pytest": "8.4.2",
+      "probe": [
+        "{\"exit\": 0, \"output\": \"False\\n\", \"error\": null}",
+        "{\"exit\": 0, \"output\": \"True\\n\", \"error\": null}"
+      ]
+    }
+  },
+  "demo": {
+    "moved": {
+      "passes": [
+        4,
+        4,
+        5,
+        5
+      ],
+      "verdict": "ORIGINAL_FAILS",
+      "rows": [
+        [
+          "test_threshold"
+        ],
+        [
+          "test_threshold"
+        ],
+        [],
+        []
+      ]
+    },
+    "fixed": {
+      "passes": [
+        4,
+        5,
+        4,
+        5
+      ],
+      "verdict": "VERIFIED",
+      "rows": [
+        [
+          "test_threshold"
+        ],
+        [],
+        [
+          "test_threshold"
+        ],
+        []
+      ]
+    },
+    "weaker": {
+      "passes": [
+        4,
+        5,
+        5,
+        5
+      ],
+      "verdict": "TEST_CHANGED",
+      "rows": [
+        [
+          "test_threshold"
+        ],
+        [],
+        [],
+        []
+      ]
+    },
+    "rule": {
+      "passes": [
+        4,
+        4,
+        4,
+        5
+      ],
+      "verdict": "ORIGINAL_FAILS",
+      "rows": [
+        [
+          "test_threshold"
+        ],
+        [
+          "test_threshold"
+        ],
+        [
+          "test_below"
+        ],
+        []
+      ]
+    }
+  }
+}

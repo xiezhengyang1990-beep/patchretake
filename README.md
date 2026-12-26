@@ -6,6 +6,10 @@ PatchRetake saves your original tests and runs them again after the edit. In thi
 
 [简体中文](README.zh-CN.md) · **0.3.0 preview** · Python 3.9+ · unittest and pytest
 
+**[Try the shipping example in your browser](https://xiezhengyang1990-beep.github.io/patchretake/#en)** · [Read the two Python case studies](https://xiezhengyang1990-beep.github.io/patchretake/case-study.html) · [Inspect the recorded results](docs/replay-results.json)
+
+No install or account needed for the interactive example. The Python app below checks your own project.
+
 ![In 16 seconds, compare a changed test with a real fix. The shipping fee on the same order is ¥8 or ¥0.](docs/demo.gif)
 
 ## Try it with a fictional order

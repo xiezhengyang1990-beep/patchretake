@@ -6,6 +6,10 @@
 
 [English](README.md)　·　**0.3.0 预览版**　·　Python 3.9 及以上　·　支持 unittest 和 pytest
 
+**[免安装，试一笔 100 元的订单](https://xiezhengyang1990-beep.github.io/patchretake/#zh)** · [读英文实测文章](https://xiezhengyang1990-beep.github.io/patchretake/case-study.html) · [看实测数据](docs/replay-results.json)
+
+网页使用虚构订单，不读取你的文件。检查自己的项目请用下方的 Python 版。
+
 ![16 秒看同一笔订单。只改测试仍收 8 元，修好规则后收 0 元。](docs/demo-zh.gif)
 
 ## 用一笔虚构订单试试
