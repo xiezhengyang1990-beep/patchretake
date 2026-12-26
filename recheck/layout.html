@@ -1,0 +1,23 @@
+<!doctype html><html lang="%%LANG%%">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>PatchRetake · Python</title><style>/*STYLE*/</style></head>
+<body><main>
+<header><div><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#164963"/><path d="M7 17l6 6L26 9M7 9h8M7 13h5" fill="none" stroke="#bdfae2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg> PatchRetake <span class="zh">修复验收单</span><span class="en">Fix review</span></div>
+<div class="actions"><button type="button" id="switch"><b class="en">中文</b><b class="zh">English</b></button><button id="print" type="button"><b class="zh">打印当前报告</b><b class="en">Print</b></button></div></header>
+<!--CASES-->
+<footer>PatchRetake 0.2.0　·　<span class="zh">报告在本地生成，分享前请检查用例名和样例是否含隐私信息。</span><span class="en">Generated locally. Review test IDs and examples for sensitive information before sharing.</span></footer>
+</main><script>
+const el=document.documentElement;
+function language(l){el.lang=l;document.title="PatchRetake · "+(l==="en"?"Fix review":"修复验收单")}
+language(el.lang);
+document.getElementById('switch').onclick=()=>{
+ language(el.lang==='en'?'zh':'en');
+ if(document.querySelector('a.back')){try{sessionStorage.setItem('patchretake.language',el.lang)}catch{}}
+};
+for(const b of document.querySelectorAll('[data-page]'))b.onclick=()=>{
+ for(const x of document.querySelectorAll('[data-page]'))x.setAttribute('aria-pressed',String(x.dataset.page===b.dataset.page));
+ for(const s of document.querySelectorAll('[data-index]'))s.hidden=s.dataset.index!==b.dataset.page;
+};
+document.getElementById('print').onclick=()=>window.print();
+</script></body></html>

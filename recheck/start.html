@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="%%LANG%%">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PatchRetake</title>
+<style>
+:root{color-scheme:light;--canvas:#f3f6f7;--navy:#103047;--teal:#007261;--pale:#cef4e2;--line:#d6e0e3;--sub:#506675;--ink:#112d40}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",system-ui,sans-serif;color:var(--ink)}
+html[lang=zh] .en,html[lang=en] .zh,[hidden]{display:none!important}
+main{max-width:1136px;margin:auto;padding:0 32px 28px}header,.brand,.tools,.online,.actions,.entry,.choice,.pick,.row,footer{display:flex;gap:10px;align-items:center}
+header,footer,.row,.actions{justify-content:space-between}
+header{padding:24px 0 21px}.brand{letter-spacing:-.8px;font-size:24px;font-weight:780}.brand svg{flex-shrink:0}
+.tools,.online,footer,.hint{color:var(--sub);font-size:13px}.online:before{content:"";border-radius:50%;width:7px;height:7px;background:#078268}
+.tools button{padding:7px 13px;background:transparent;border:1px solid #c2d1d7;color:var(--ink);font-size:13px}button,input,select{font:inherit;color:inherit}button,summary{cursor:pointer}button{font-weight:640;border:none;border-radius:8px;padding:12px 20px;transition:background .15s}
+button:disabled{opacity:.58;cursor:wait}
+:focus-visible{outline:3px solid #e09538;outline-offset:3px}
+.shell{display:grid;grid-template-columns:.86fr 1.14fr;border:1px solid #c9d8dd;box-shadow:0 8px 28px #152e4009;border-radius:16px;overflow:hidden;background:white}
+aside{background:var(--navy);color:white;padding:37px 39px 34px;display:flex;flex-direction:column;align-items:flex-start;position:relative;isolation:isolate}
+aside:before{position:absolute;inset:0;content:"";background-image:radial-gradient(#7aa8a038 1px,transparent 1px);background-size:15px 15px;mask-image:linear-gradient(230deg,#000,transparent 57%);z-index:-1}
+.tag{font:600 12px/1.4 ui-monospace,Menlo,monospace;letter-spacing:1.45px;text-transform:uppercase;color:#a0e9cc}
+h1,h2,p{margin:0}h1,h2{letter-spacing:-.038em;font-weight:730;line-height:1.14}
+h1{font-size:clamp(29px,3.1vw,43px);margin:16px 0 14px}html[lang=zh] h1{font-size:clamp(28px,3.05vw,39px);line-height:1.27}
+h1 strong{color:#ffbb8e;font-weight:inherit}aside p{color:#d3e0e8;font-size:15px;line-height:1.58;max-width:370px}
+.receipt{position:relative;margin:25px 0 28px;align-self:stretch;background:#fffcf2;color:var(--ink);padding:18px 22px 14px;box-shadow:0 6px 16px #00182835;transform:rotate(-1.15deg);border-radius:4px 4px 0 0}
+.receipt:after{position:absolute;content:"";top:calc(100% - 1px);height:8px;left:0;right:0;background:linear-gradient(-45deg,transparent 5px,#fffcf2 0) 0 0/14px 9px,linear-gradient(45deg,transparent 5px,#fffcf2 0) 0 0/14px 9px;clip-path:polygon(0 0,100% 0,100% 50%,96% 100%,92% 46%,88% 100%,84% 46%,80% 100%,76% 46%,72% 100%,68% 46%,64% 100%,60% 46%,56% 100%,52% 46%,48% 100%,44% 46%,40% 100%,36% 46%,32% 100%,28% 46%,24% 100%,20% 46%,16% 100%,12% 46%,8% 100%,4% 46%,0 100%)}
+.receipt .row{font-size:15px;margin:4px 0}.receipt b{font:650 19px/1.3 ui-monospace,Menlo,monospace}.receipt .total{border-top:1px dashed #aec0c5;padding-top:11px;margin-top:12px;color:#a53821;font-weight:670}.receipt .total b{font-size:23px}
+#demo{margin-top:auto;width:100%;display:flex;align-items:center;justify-content:center;gap:9px;background:#b2f4d8;color:#0f3d37}#demo:hover{background:#d2ffe8}
+form{min-width:0;padding:36px 40px 30px}
+h2{font-size:29px;margin-bottom:8px}form>p{font-size:14px;color:var(--sub);margin-bottom:20px}
+.field{display:block;font-size:14px;font-weight:620;margin:15px 0 6px}.num{font:600 12px/1.4 ui-monospace,Menlo,monospace;color:var(--teal);margin-right:7px}
+input[type=text],select{min-width:0;width:100%;flex:1;padding:11px 12px;background:#fbfcfd;border:1px solid #c9d7dd;border-radius:7px;line-height:20px;font-size:14px}
+input::placeholder{color:#607887}.pick{gap:7px;font-size:14px;background:#edf4f4;color:#135659;flex-shrink:0;padding:11px 13px;border:1px solid #cddfe0}.pick:hover,.tools button:hover{background:#dff0ec}.pick svg{width:17px;height:17px}
+details{margin:16px 0;border-bottom:1px solid var(--line);padding-bottom:16px}
+summary{font-size:14px;color:#246365;font-weight:550}summary small{margin-left:5px;font-size:12px;color:var(--sub);font-weight:400}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.wide{grid-column:1/-1}
+.fields label{min-width:0}.fields input,.fields select{margin-top:4px}.fields{font-size:13px;margin:12px 0}.choice{align-items:flex-start;font-size:13px;color:#364e5e;line-height:1.5;margin:0 0 17px;cursor:pointer}
+input[type=checkbox]{flex-shrink:0;width:17px;height:17px;accent-color:var(--teal);margin:2px 0 0}.go{width:100%;color:#fff;background:var(--teal)}.go:hover{background:#005d51}
+footer{margin-top:17px;font-size:12px;gap:18px}footer button{font-weight:500;color:var(--sub);padding:3px 0;background:none;white-space:nowrap}footer button:hover{text-decoration:underline}
+#status:not(:empty){background:white;border:1px solid var(--line);border-left:4px solid var(--teal);padding:13px 17px;margin:0 0 16px;border-radius:7px;font-size:15px;overflow-wrap:anywhere}
+#status[data-error=true]:not(:empty){color:#912b19;border-color:#ea9d8e;background:#fff6f2}
+#status[data-progress=true]:before{content:"";width:11px;height:11px;border:2px solid #d8e3de;border-top-color:var(--teal);display:inline-block;border-radius:50%;margin-right:10px;animation:pulse .8s linear infinite}
+@keyframes pulse{to{transform:rotate(360deg)}}.hint{margin:8px 0 0;overflow-wrap:anywhere}
+dialog{border:1px solid var(--line);padding:24px;border-radius:13px;max-width:min(460px,94vw);width:100%;color:var(--navy)}dialog::backdrop{background:#122c445c}
+#options{max-height:48vh;overflow:auto;margin:14px 0;display:grid;gap:4px}#options button{text-align:left;font-size:15px;font-weight:500;overflow-wrap:anywhere;background:#f1f6f6}#options button:hover{background:#ceeee2}
+@media(max-width:900px){main{padding:0 18px 24px}form,aside{padding:28px 22px}.shell{grid-template-columns:.82fr 1.18fr}h2{font-size:24px}summary small{display:none}}
+@media(max-width:715px){.shell{display:flex;flex-direction:column}header{padding:16px 0}.online{display:none}.brand{font-size:21px}.receipt{margin:14px 0 24px}.tools{gap:5px}main{padding:0 12px 20px}.tools button{padding:6px 8px}.fields{grid-template-columns:1fr}form,aside{padding:25px 21px}h1{font-size:32px;margin:10px 0}.pick{padding:11px}.pick svg{display:none}footer{align-items:flex-start}#status:not(:empty){position:sticky;top:5px;z-index:2}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head>
+<body>
+<main>
+<header><div class="brand"><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#164963"/><path d="M7 17l6 6L26 9M7 9h8M7 13h5" fill="none" stroke="#bdfae2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>PatchRetake</div>
+<div class="tools"><span class="online"><span class="zh">本机运行</span><span class="en">Runs locally</span></span><button id="lang" type="button"><span class="zh">English</span><span class="en">中文</span></button></div></header>
+<div id="status" role="status" aria-live="polite"></div>
+<div class="shell">
+<aside>
+<div class="tag"><span class="zh">试一笔虚构订单</span><span class="en">Try a sample order</span></div>
+<h1><span class="zh">五项测试全过，<br>怎么还多收了 <strong>8 元？</strong></span><span class="en">All 5 tests pass.<br>Why the extra <strong>¥8?</strong></span></h1>
+<p><span class="zh">满 100 元就该包邮。有人把测试订单改成了 101 元。再拿刚好 100 元的订单试一次。</span><span class="en">Shipping is free at ¥100. Someone changed the test order to ¥101. Try the original amount again.</span></p>
+<div class="receipt">
+<div class="row"><span class="zh">订单金额</span><span class="en">Order amount</span><b>¥100</b></div>
+<div class="row"><span class="zh">约定运费</span><span class="en">Expected shipping</span><b>¥0</b></div>
+<div class="row total"><span class="zh">实际运费</span><span class="en">Actual shipping</span><b>¥8</b></div>
+</div>
+<button id="demo" type="button"><svg width="16" height="16" aria-hidden="true" viewBox="0 0 16 16"><path d="M3 2L14 8 3 14Z" fill="currentColor"/></svg><span class="zh">运行包邮示例</span><span class="en">Run the example</span></button>
+</aside>
+<form id="check" autocomplete="off">
+<h2><span class="zh">验收一次 Python 修复</span><span class="en">Check a Python fix</span></h2>
+<p><span class="zh">选两个版本。交叉运行两套测试，看看原来的问题还在不在。</span><span class="en">Choose two versions. Run both test suites against each to see if the original failure is gone.</span></p>
+<label class="field" for="before"><span class="num">01</span><span class="zh">修改前的项目</span><span class="en">Before the fix</span></label>
+<div class="entry"><input type="text" required spellcheck="false" id="before" name="before"><button type="button" class="pick" data-side="before"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5q0-2 2-2h5l2 3h5q2 0 2 2v7q0 2-2 2H4q-2 0-2-2ZM2 8h16" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="zh">选文件夹</span><span class="en">Browse</span></button></div>
+<label class="field" for="after"><span class="num">02</span><span class="zh">修改后的项目</span><span class="en">After the fix</span></label>
+<div class="entry"><input type="text" required spellcheck="false" id="after" name="after"><button type="button" class="pick" data-side="after"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5q0-2 2-2h5l2 3h5q2 0 2 2v7q0 2-2 2H4q-2 0-2-2ZM2 8h16" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="zh">选文件夹</span><span class="en">Browse</span></button></div>
+<details><summary><span class="zh">测试设置</span><span class="en">Test settings</span><small id="runnerHint">unittest · tests/</small></summary>
+<div class="fields">
+<label><span class="zh">测试框架</span><span class="en">Framework</span><select name="runner" id="runner"><option>unittest</option><option>pytest</option></select></label>
+<label><span class="zh">测试目录</span><span class="en">Test directory</span><input type="text" id="tests" name="tests" value="tests"></label>
+<label class="wide"><span class="zh">Python 路径，需提前装好依赖</span><span class="en">Python with dependencies installed</span><input type="text" id="python" name="python" spellcheck="false"></label>
+<label><span class="zh">筛选测试名</span><span class="en">Test ID contains</span><input type="text" name="match" placeholder="test_checkout"></label>
+<label><span class="zh">核对本地模块</span><span class="en">Require local module</span><input type="text" name="module" placeholder="shop.checkout"></label>
+<label class="wide"><span class="zh">独立样例的完整路径（选填）</span><span class="en">Independent example path (optional)</span><input type="text" name="probe" placeholder="/…/order.json"></label>
+<label class="wide"><span class="zh">随测试切换的相对路径，用逗号分隔</span><span class="en">Support files to swap with tests, comma separated</span><input type="text" name="support" placeholder="conftest.py"></label>
+</div><div class="hint"><span class="zh">报告保存在</span><span class="en">Reports go to </span><span id="reports"></span></div>
+</details>
+<label class="choice"><input type="checkbox" id="trust" name="trust" required><span class="zh">我信任这两份代码和所选环境。测试会在本机执行，可能访问文件和网络。请使用没有密钥和客户数据的测试环境。</span><span class="en">I trust both projects and the selected environment. Tests can access files and the network. Use a clean environment without credentials or customer data.</span></label>
+<button type="submit" class="go"><span class="zh">开始验收</span><span class="en">Check both versions</span></button>
+</form>
+</div>
+<footer><span>v0.2.0 <span id="version"></span>　·　<span class="zh">每组运行两次，报告保存在本机。</span><span class="en">Two runs per combination. Reports stay on this device.</span></span><button type="button" id="stop"><span class="zh">停止本地服务</span><span class="en">Stop local server</span></button></footer>
+</main>
+<dialog id="folders" aria-labelledby="folderLabel"><strong id="folderLabel"></strong><div id="options"></div><div class="actions"><button type="button" id="native" class="pick"><span class="zh">浏览其他文件夹…</span><span class="en">Other folder…</span></button><button type="button" id="cancel"><span class="zh">取消</span><span class="en">Cancel</span></button></div></dialog>
+<script>
+const $=id=>document.getElementById(id),doc=document.documentElement,form=$("check"),notice=$("status");
+let config={},side='',busy=false;
+const t=(a,b)=>doc.lang==='zh'?a:b;
+function language(lang){
+ doc.lang=lang; document.title="PatchRetake · "+t("修复验收","Fix review");
+ for(const id of ["before","after"])$(id).placeholder=t("选择或粘贴完整路径","Choose or paste a full path");
+ try{sessionStorage.setItem('patchretake.language',lang)}catch{}
+}
+try{language(sessionStorage.getItem("patchretake.language")||doc.lang)}catch{language(doc.lang)}
+$("lang").onclick=()=>{language(t("en","zh"));notice.textContent=""};
+function lock(b){
+ busy=b;for(const btn of document.querySelectorAll("input,select,button"))btn.disabled=b;
+}
+function statusText(text,err=false,progress=false){
+ notice.textContent=text;notice.dataset.error=String(err);notice.dataset.progress=String(progress);
+ if(text)notice.scrollIntoView({block:"nearest"});
+}
+const closed=()=>t("本地服务已停止。请重新打开启动文件。","Local server stopped. Open the launcher again.");
+async function post(path,payload){
+ const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...payload,lang:doc.lang})}).catch(()=>{throw Error(closed())});
+ const d=await r.json();if(!r.ok)throw Error(d.error||closed());return d;
+}
+async function run(data){
+ if(busy)return;lock(true);
+ statusText(t("正在用两套测试检查两个版本。每组运行两次，请稍候。","Running both suites on both versions, twice per combination…"),false,true);
+ try{
+  const response=await post("run",data);
+  if(!/^\d{8}-\d{6}-[0-9a-f]{8}\.html$/.test(response.view))throw Error(closed());
+  location.assign(response.view);
+ }catch(e){statusText(e.message,true);lock(false)}
+}
+function selectFolder(path){
+ $("folders").close();
+ if(path){$(side).value=path;$(side).title=path;$(side).scrollLeft=$(side).scrollWidth;$("trust").checked=false}
+}
+async function systemPicker(){
+ $("folders").close();lock(true);statusText(t("请在本机选择文件夹…","Choose a folder on this device…"),false,true);
+ try{selectFolder((await post("pick",{side})).path);statusText("")}catch(e){statusText(e.message,true)}finally{lock(false)}
+}
+$("cancel").onclick=()=>$("folders").close();
+$("native").onclick=systemPicker;
+for(const btn of document.querySelectorAll("[data-side]"))btn.onclick=()=>{
+ side=btn.dataset.side;
+ if(!config.folders?.length)return systemPicker();
+ $("folderLabel").textContent=side==="before"?t("选择修改前的项目","Select the original project"):t("选择修改后的项目","Select the revised project");
+ $("options").replaceChildren();
+ for(const path of config.folders){
+   let el=document.createElement("button");el.type="button";el.textContent=path.split(/[\\/]/).pop();el.title=path;el.onclick=()=>selectFolder(path);$("options").append(el);
+ }
+ $("folders").showModal()
+};
+$("demo").onclick=()=>run({mode:'demo'});
+form.oninput=e=>{if(e.target!==$("trust"))$("trust").checked=false;$("runnerHint").textContent=$("runner").value+" · "+($("tests").value||'tests')+"/"};
+form.onsubmit=e=>{e.preventDefault();run({...Object.fromEntries(new FormData(form)),mode:"check",trust:$("trust").checked})};
+$("stop").onclick=async()=>{lock(true);try{await post("stop",{});statusText(closed())}catch(e){statusText(e.message,true);lock(false)}};
+window.addEventListener('pageshow',()=>{statusText("");lock(false);$("trust").checked=false});
+fetch('settings').then(r=>r.json()).then(data=>{config=data;$("reports").textContent=data.reports;$("version").textContent=" · Python "+data.version;$("python").placeholder=data.python}).catch(()=>statusText(closed(),true));
+</script></body></html>

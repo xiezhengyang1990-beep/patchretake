@@ -1,0 +1,3 @@
+[
+  {"label":"Width of a soft hyphen (U+00AD)","module":"wcwidth","function":"wcwidth","args":["\u00ad"],"expected":1}
+]

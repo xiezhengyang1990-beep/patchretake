@@ -1,0 +1,10 @@
+[
+  {
+    "label": "将空数列反向展开，应该仍是空列表",
+    "module": "more_itertools",
+    "function": "numeric_range",
+    "args": [0],
+    "view": "reverse_list",
+    "expected": []
+  }
+]

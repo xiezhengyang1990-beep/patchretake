@@ -1,0 +1,11 @@
+[
+  {
+    "label": "订单 100 元时的运费（元）",
+    "module": "checkout",
+    "function": "delivery",
+    "args": [
+      100
+    ],
+    "expected": 0
+  }
+]
